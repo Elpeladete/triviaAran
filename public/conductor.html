@@ -10,7 +10,7 @@
 <div class="wrap">
   <h1><span class="brand">ARÁN</span> Conductor</h1>
 
-  <div class="card" id="login">
+  <div class="card" id="login" hidden>
     <p>PIN del conductor</p>
     <input type="password" id="pin" inputmode="numeric" />
     <button id="loginBtn">Entrar</button>
@@ -76,6 +76,8 @@ $("loginBtn").onclick = async () => {
   try { const r = await host("check"); total = r.total; sessionStorage.setItem("trivia_pin", pin); start(); }
   catch (e) { $("loginErr").textContent = e.message; }
 };
+// Si el servidor pide PIN y no hay uno guardado, mostrar el ingreso.
+fetch("/api/game?a=check", { headers: { "x-pin": pin } }).then(r => { if (r.status === 401) $("login").hidden = false; });
 
 function start() {
   $("login").hidden = true; $("panel").hidden = false;
@@ -120,7 +122,7 @@ async function refresh() {
     else if (hs.gradedCurrent && hs.question && hs.question.index + 1 < total && Number($("qsel").value) === hs.question.index) $("qsel").value = hs.question.index + 1;
   } catch (e) { $("err").textContent = e.message; }
 }
-if (pin) host("check").then(r => { total = r.total; start(); }).catch(() => {});
+host("check").then(r => { total = r.total; start(); }).catch(() => {});
 </script>
 </body>
 </html>

@@ -142,10 +142,10 @@ export default async function handler(req, res) {
 
     // ---------- Conductor (requiere PIN) ----------
     const pin = req.headers["x-pin"];
-    if (!process.env.HOST_PIN) return res.status(500).json({ error: "Falta configurar HOST_PIN en Vercel." });
-    if (pin !== process.env.HOST_PIN) return res.status(401).json({ error: "PIN incorrecto." });
+    // Sin HOST_PIN configurado, el panel del conductor queda abierto (sin PIN).
+    if (process.env.HOST_PIN && pin !== process.env.HOST_PIN) return res.status(401).json({ error: "PIN incorrecto." });
 
-    if (a === "check") return res.status(200).json({ ok: true, total: QUESTIONS.length });
+    if (a === "check") return res.status(200).json({ ok: true, total: QUESTIONS.length, pinRequired: !!process.env.HOST_PIN });
 
     if (a === "hoststate") {
       const g = await getGame();

@@ -14,7 +14,7 @@ Juego de trivia para 40–45 personas. Cada uno entra desde el celular **solo co
 
 1. En Vercel: **Add New → Project** e importá este repositorio. Framework: *Other*. Sin build. Deploy.
 2. En el proyecto: **Storage → Create Database → Upstash for Redis** (plan gratis) y conectala al proyecto. Eso crea solas las variables `KV_REST_API_URL` y `KV_REST_API_TOKEN`.
-3. En **Settings → Environment Variables** agregá `HOST_PIN` con el PIN del conductor (por ejemplo 4 números).
+3. (Opcional) En **Settings → Environment Variables** agregá `HOST_PIN` si querés proteger el panel del conductor con PIN. Sin esa variable, `/conductor.html` abre directo.
 4. **Deployments → Redeploy** para que tome las variables.
 
 ## Cómo se juega
