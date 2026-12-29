@@ -105,8 +105,11 @@ async function poll() {
     } else {
       show("board");
       $("boardTitle").textContent = s.phase === "end" ? "🏆 Resultado final" : "Tabla de posiciones";
-      $("boardTable").innerHTML = (s.top || []).map((p, i) =>
-        `<tr><td>${i + 1}.</td><td>${p.name.replace(/</g,"&lt;")}</td><td class="n">${p.score}</td></tr>`).join("");
+      $("boardTable").innerHTML = (s.top || []).map((p, i) => {
+        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "";
+        const podiumClass = i === 0 ? "podium-gold" : i === 1 ? "podium-silver" : i === 2 ? "podium-bronze" : "";
+        return `<tr class="${podiumClass}"><td>${medal || i + 1 + "."}</td><td>${p.name.replace(/</g,"&lt;")}</td><td class="n">${p.score}</td></tr>`;
+      }).join("");
     }
   } catch (e) {}
   setTimeout(poll, 1500);

@@ -288,6 +288,26 @@ label.chk input {
 
 .screen .timer { font-size: 4rem; }
 .screen td { font-size: 1.5rem; }
+
+.podium-gold,
+.podium-silver,
+.podium-bronze {
+  font-size: 1.12em;
+  font-weight: 800;
+}
+
+.podium-gold { background: #fff3c4; color: #6f5200; }
+.podium-silver { background: #edf1f4; color: #4f5d66; }
+.podium-bronze { background: #f9e2cf; color: #7a4327; }
+
+.podium-gold td,
+.podium-silver td,
+.podium-bronze td {
+  padding-top: 13px;
+  padding-bottom: 13px;
+  border-bottom-color: rgba(24, 50, 63, .16);
+}
+
 .screen-header .brand-logo { height: 72px; }
 .screen-header h1 { font-size: 2rem; }
 

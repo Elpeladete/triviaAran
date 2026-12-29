@@ -128,8 +128,12 @@ function renderFinalPage(top) {
   const end = players.length - finalPage * pageSize;
   const pagePlayers = players.slice(start, end).reverse();
   const rankOffset = start;
-  $("boardTable").innerHTML = pagePlayers.map((p, i) =>
-    `<tr><td>${rankOffset + pagePlayers.length - i}.</td><td>${p.name.replace(/</g,"&lt;")}</td><td class="n">${p.score}</td></tr>`).join("") || "<tr><td class='mute'>Todavía sin participantes.</td></tr>";
+  $("boardTable").innerHTML = pagePlayers.map((p, i) => {
+    const rank = rankOffset + pagePlayers.length - i;
+    const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "";
+    const podiumClass = rank === 1 ? "podium-gold" : rank === 2 ? "podium-silver" : rank === 3 ? "podium-bronze" : "";
+    return `<tr class="${podiumClass}"><td>${medal || rank + "."}</td><td>${p.name.replace(/</g,"&lt;")}</td><td class="n">${p.score}</td></tr>`;
+  }).join("") || "<tr><td class='mute'>Todavía sin participantes.</td></tr>";
   $("finalNextBtn").hidden = finalPage >= pageCount - 1;
   $("finalNextBtn").textContent = finalPage >= pageCount - 2 ? "Ver mejores 5" : "Ver siguientes 5";
 }
