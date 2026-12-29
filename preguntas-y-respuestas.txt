@@ -60,13 +60,20 @@ Respuesta correcta: B) Que el equipo no pare y que, si pasa algo, atendemos
 P14: Pregunta de desempate (sin Google): ¿Cuántas pasadas promedio de maquinaria recibe una hectárea a lo largo del ciclo?
 Respuesta correcta: Entre 4 y 6 pasadas.
 
-P15: Alguien del departamento técnico subió a conocer el depósito nuevo y, al bajar, hizo el descenso más rápido de la historia de la empresa. ¿Cómo llamó el equipo a esa maniobra?
+P15: Después de renegar para conseguir unos repuestos del dron de Bolatti, se armó y salió a volar al campito… ¿qué pasó cuando el dron decidió tomar vida propia?
+A: Se hizo sindicalista y exigió paritarias: Bajó a hovering frente a Javi y Santi, les pidió aguinaldo en baterías y se negó a subir hasta que firmaran convenio.
+B: Entró en modo Skynet y se la agarró con el equipo: Se endiabló en el campito, tiró un pase de factura contra Javi y Santi, y terminó estrellándose directo contra la Sprinter.
+C: Pidió asilo en el lote de al lado: Detectó que había más señal RTK en el campo vecino y se fugó con rumbo desconocido dejando la base huérfana.
+D: Se volvió influencer de taller: Hizo un loop rasante para grabar un reel de "cómo no calibrar un dron" y aterrizó adentro del tanque australiano.
+Respuesta correcta: B) Entró en modo Skynet y se la agarró con el equipo: Se endiabló en el campito, tiró un pase de factura contra Javi y Santi, y terminó estrellándose directo contra la Sprinter.
+
+P16: Alguien del departamento técnico subió a conocer el depósito nuevo y, al bajar, hizo el descenso más rápido de la historia de la empresa. ¿Cómo llamó el equipo a esa maniobra?
 A: Arriba está hermoso, pero el tobogán necesita cintas antideslizantes
 B: "Aterrizaje de emergencia sin paracaídas": Bajó tan rápido que el entrepiso todavía está buscando el RTK Fix
 C: "Auditoría exprés de seguridad e higiene": Quiso verificar si los escalones tenían buen grip… y el último escalón aprobó con puntaje perfecto
 Respuesta correcta: A) Arriba está hermoso, pero el tobogán necesita cintas antideslizantes
 
-P16: ¿Qué fue del Bora Negro tan lindo y bien mantenido con el que se irían de vacaciones para Brasil, en un viaje que quedó trunco...?
+P17: ¿Qué fue del Bora Negro tan lindo y bien mantenido con el que se irían de vacaciones para Brasil, en un viaje que quedó trunco...?
 A: Se vendió a un narco colombiano
 B: Se fue nadando solito como Nemo de la película infantil
 C: Se tomó un año sabático en la zanja

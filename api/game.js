@@ -55,9 +55,10 @@ async function recomputeTop(g, limit = 10) {
   return g;
 }
 
-function points(ms, duration, dbl) {
-  const base = 100 + Math.round(50 * Math.max(0, 1 - ms / (duration * 1000)));
-  return dbl ? base * 2 : base;
+function points(ms, duration, dbl, questionIndex) {
+  const questionBase = (questionIndex + 1) * 100;
+  const speedBonus = Math.round(50 * Math.max(0, 1 - ms / (duration * 1000)));
+  return (dbl ? questionBase * 2 : questionBase) + speedBonus;
 }
 
 // Puntúa la pregunta actual con una función que dice si cada respuesta es correcta. Se aplica una sola vez.
@@ -73,7 +74,7 @@ async function gradeWith(g, isCorrect) {
       const p = parse(players[id]);
       if (!p || !a) continue;
       if (isCorrect(a.a)) {
-        p.score = (p.score || 0) + points(a.ms, g.duration, a.dbl);
+        p.score = (p.score || 0) + points(a.ms, g.duration, a.dbl, g.q);
         updates[id] = JSON.stringify(p);
       }
     }

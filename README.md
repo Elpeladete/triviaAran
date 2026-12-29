@@ -27,7 +27,7 @@ Juego de trivia para 40–45 personas. Cada uno entra desde el celular **solo co
    - Preguntas abiertas: aparecen las respuestas agrupadas; marcá las correctas y tocá **Puntuar esta pregunta**.
 5. **Tabla** muestra el top 10 en la pantalla y en los celulares. **Final** muestra el resultado final.
 
-Puntos: 100 por respuesta correcta + hasta 50 por rapidez. El Comodín Duplicador de Puntos duplica una pregunta, una sola vez por jugador.
+Puntos: 100 por pregunta 1, 200 por pregunta 2, 300 por pregunta 3, y así sucesivamente, más hasta 50 puntos por rapidez. El Comodín Duplicador de Puntos duplica solo los puntos base de una pregunta, una sola vez por jugador.
 
 Antes de la cena: probá con 3 o 4 celulares y después tocá **Reiniciar todo**.
 
