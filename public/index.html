@@ -34,7 +34,7 @@
       <div id="answerArea"></div>
       <label class="chk" id="dblWrap" style="border:0;padding:12px 0 0">
         <input type="checkbox" id="dbl" />
-        <span>Usar mi comodín <b>ASC 24/7</b> (×2 en esta pregunta, una sola vez en todo el juego)</span>
+        <span>Usar <b>Comodín Duplicador de Puntos</b> (×2 en esta pregunta, una sola vez en todo el juego)</span>
       </label>
       <button id="sendBtn">Enviar respuesta</button>
       <div class="err" id="ansErr"></div>
@@ -57,7 +57,7 @@
 const $ = (id) => document.getElementById(id);
 let pid = localStorage.getItem("trivia_pid");
 if (!pid) { pid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("trivia_pid", pid); }
-let st = null, skew = 0, chosen = null, lastQ = -2;
+let st = null, skew = 0, chosen = null, lastQuestionKey = "";
 
 async function api(a, data) {
   const r = await fetch("/api/game?a=" + a + (data ? "" : "&pid=" + encodeURIComponent(pid)), data ? {
@@ -85,7 +85,7 @@ $("sendBtn").onclick = async () => {
   $("sendBtn").disabled = true;
   try {
     const r = await api("answer", { pid, q: q.index, answer, double: $("dbl").checked });
-    $("sentMsg").textContent = r.double ? "¡Respuesta enviada con comodín ×2!" : "¡Respuesta enviada!";
+    $("sentMsg").textContent = r.double ? "¡Respuesta enviada con Comodín Duplicador de Puntos ×2!" : "¡Respuesta enviada!";
     poll(true);
   } catch (e) { $("ansErr").textContent = e.message; $("sendBtn").disabled = false; }
 };
@@ -141,7 +141,8 @@ async function poll(once) {
       $("dblWrap").hidden = s.me.comodin;
       if (s.phase === "lobby") { $("waitMsg").textContent = "¡Listo, " + s.me.name + "! Esperá a que arranque la pregunta."; show(["wait"]); }
       else if (s.phase === "question") {
-        if (s.question.index !== lastQ) { lastQ = s.question.index; renderQuestion(s.question); }
+        const questionKey = s.question.index + ":" + s.startedAt;
+        if (questionKey !== lastQuestionKey) { lastQuestionKey = questionKey; renderQuestion(s.question); }
         show(s.me.answered ? ["sent"] : ["qcard"]);
         tick();
       } else if (s.phase === "reveal") {
