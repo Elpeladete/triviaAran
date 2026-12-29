@@ -13,7 +13,11 @@ C: 90%
 Respuesta correcta: B) 65%.
 
 P3: ¿Cuál es el argumento de oro para defender un dron agrícola frente a un mosquito terrestre en R3/R4?
-Respuesta correcta: Cero pisoteo (evita pérdidas de rinde por aplastamiento y permite entrar con barro o humedad).
+A: Cero Pisoteo
+B: El dron seca las plantas a la vez que las riega
+C: Saca unas fotos aéreas hermosas!
+D: Todas las anteriores
+Respuesta correcta: A) Cero Pisoteo
 
 P4: Si comparamos nuestra subregión con México, ¿a qué equivale aproximadamente frente a toda su superficie cultivada?
 A: Al 20%
@@ -22,13 +26,25 @@ C: Al doble exacto
 Respuesta correcta: B) Más del 80%.
 
 P5: Un cliente dice: "Lo voy a pensar, espero a ver cómo viene el clima". ¿Qué técnica de cierre aplica?
-Respuesta correcta: Cierre por urgencia / ventana crítica.
+A: Le tenés que preguntar a tu mujer?
+B: Cierre por urgencia / ventana crítica
+C: Dale, que quiero cambiar la motoooo
+D: Dale que va a llover.....
+Respuesta correcta: B) Cierre por urgencia / ventana crítica
 
 P6: El cliente empieza a preguntar: "¿Entra en la caja de la camioneta?" y "¿qué generador necesito?". ¿Qué está pasando en realidad?
-Respuesta correcta: Ya compró mentalmente; corresponde aplicar cierre presuntivo para coordinar entrega y capacitación.
+A: Ya compró mentalmente; corresponde aplicar cierre presuntivo para coordinar entrega y capacitación.
+B: Vamos a medir la camioneta
+C: Te vendo camioneta nueva!
+D: Todas las anteriores
+Respuesta correcta: A) Ya compró mentalmente; corresponde aplicar cierre presuntivo para coordinar entrega y capacitación.
 
 P7: ¿Cuál es la regla más difícil de cumplir después de tirar la pregunta de cierre?
-Respuesta correcta: Hacer silencio.
+A: Ofrecerle Descuentos
+B: Darle algún regalito adicional
+C: Hacer silencio
+D: Preguntar si el stock está disponible
+Respuesta correcta: C) Hacer silencio
 
 P8: En el lunes comercial, ¿cuál es el pecado mortal con un lead que pasa de 24 horas sin moverse?
 Respuesta correcta: Dejarlo enfriar y no contactarse más.
