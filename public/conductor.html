@@ -8,7 +8,10 @@
 </head>
 <body>
 <div class="wrap">
-  <h1><span class="brand">ARÁN</span> Conductor</h1>
+  <header class="app-header">
+    <img class="brand-logo" src="/assets/logo-aran-negro.png" alt="Arán Tecnologías" />
+    <h1>Conductor</h1>
+  </header>
 
   <div class="card" id="login" hidden>
     <p>PIN del conductor</p>
@@ -27,7 +30,7 @@
     <div class="card">
       <div class="row">
         <div><span class="mute">Pregunta</span>
-          <select id="qsel" style="width:100%;font-size:1.05rem;padding:12px;border-radius:12px;background:#0b1219;color:#fff;border:1px solid #2a3644"></select></div>
+          <select id="qsel"></select></div>
         <div style="max-width:130px"><span class="mute">Segundos</span><input type="number" id="dur" value="30" min="10" max="120" /></div>
       </div>
       <button id="nextBtn">⏭ Siguiente pregunta</button>
