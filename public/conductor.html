@@ -89,20 +89,17 @@ function start() {
 $("startBtn").onclick = () => act("start", { q: Number($("qsel").value), duration: Number($("dur").value) || 30 });
 $("revealBtn").onclick = () => act("reveal");
 $("nextBtn").onclick = async () => {
-  if (hs && hs.phase === "question") { await act("reveal"); }
-  if (hs && hs.type === "open" && !hs.gradedCurrent && hs.phase !== "question") {
+  if (hs && hs.type === "open" && !hs.gradedCurrent && hs.phase === "reveal") {
     if (!confirm("Esta pregunta abierta todavía no se puntuó. ¿Pasar igual sin puntuarla?")) return;
   }
-  const next = hs && hs.question ? hs.question.index + 1 : 0;
-  if (next >= total) { act("end"); return; }
-  act("start", { q: next, duration: Number($("dur").value) || 30 });
+  act("next", { duration: Number($("dur").value) || 30 });
 };
 // Cierre automático: cuando se termina el tiempo, el conductor cierra la pregunta y muestra la respuesta.
 let autoClosing = false;
 setInterval(async () => {
   if (!hs || hs.phase !== "question" || autoClosing) return;
   const end = hs.startedAt + hs.duration * 1000 + 1500;
-  if (hs.now + (Date.now() - hsAt) > end) { autoClosing = true; await act("reveal"); autoClosing = false; }
+  if (hs.now + (Date.now() - hsAt) > end) { autoClosing = true; try { await host("reveal", { q: hs.q }); } catch (e) {} autoClosing = false; refresh(); }
 }, 500);
 $("boardBtn").onclick = () => act("board");
 $("endBtn").onclick = () => act("end");
@@ -116,7 +113,9 @@ $("gradeBtn").onclick = () => {
 
 async function refresh() {
   try {
-    hs = await host("hoststate"); hsAt = Date.now();
+    const fresh = await host("hoststate");
+    if (hs && fresh.v < hs.v) return; // respuesta vieja que llegó tarde: se ignora
+    hs = fresh; hsAt = Date.now();
     $("phase").textContent = PH[hs.phase] || hs.phase;
     $("counts").textContent = hs.players + " jugadores · " + hs.answers + " respuestas";
     $("curQ").textContent = hs.question ? ("P" + (hs.question.index + 1) + ": " + hs.question.text) : "";

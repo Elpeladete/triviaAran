@@ -177,6 +177,24 @@ export default async function handler(req, res) {
     const b = body(req);
     let g = await getGame();
 
+    if (a === "next") {
+      // El servidor decide cuál es la siguiente: cierra la actual si sigue abierta y lanza la próxima.
+      if (g.phase === "question") {
+        const cq = QUESTIONS[g.q];
+        g.phase = "reveal";
+        if (cq.type === "mc") g = await gradeWith(g, (ans) => Number(ans) === cq.correct);
+        if (cq.type === "number") g = await gradeWith(g, (ans) => { const n = parseFloat(String(ans).replace(",", ".")); return !isNaN(n) && n >= cq.min && n <= cq.max; });
+      }
+      const nq = g.q + 1;
+      if (!QUESTIONS[nq]) { g = await recomputeTop(g); g.phase = "end"; await saveGame(g); return res.status(200).json({ ok: true, end: true }); }
+      await redis.del(K.ans(nq));
+      g.phase = "question"; g.q = nq;
+      g.duration = Math.min(120, Math.max(10, Number(b.duration) || 30));
+      g.startedAt = Date.now() + 1500;
+      await saveGame(g);
+      return res.status(200).json({ ok: true, q: nq });
+    }
+
     if (a === "start") {
       const q = Number(b.q);
       if (!QUESTIONS[q]) return res.status(400).json({ error: "Pregunta inexistente." });
@@ -192,6 +210,7 @@ export default async function handler(req, res) {
 
     if (a === "reveal") {
       if (g.q < 0) return res.status(400).json({ error: "No hay pregunta activa." });
+      if (g.phase !== "question" || (b.q !== undefined && Number(b.q) !== g.q)) return res.status(200).json({ ok: true, already: true });
       const q = QUESTIONS[g.q];
       g.phase = "reveal";
       if (q.type === "mc") g = await gradeWith(g, (ans) => Number(ans) === q.correct);
