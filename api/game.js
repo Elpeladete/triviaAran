@@ -184,7 +184,7 @@ export default async function handler(req, res) {
       await redis.del(K.ans(q));
       g.phase = "question";
       g.q = q;
-      g.duration = Number(b.duration) || 30;
+      g.duration = Math.min(120, Math.max(10, Number(b.duration) || 30));
       g.startedAt = Date.now() + 1500; // un respiro para que todos vean la pregunta
       await saveGame(g);
       return res.status(200).json({ ok: true });

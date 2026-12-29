@@ -16,6 +16,9 @@
     </div>
     <div style="flex:1;text-align:right" id="miniQr"></div>
   </div>
+  <div class="mute" style="text-align:right;font-size:1.1rem;margin-top:-6px" id="miniUrl"></div>
+  <div>
+  </div>
 
   <div id="lobby" class="card" style="text-align:center">
     <p class="q">Escaneá el QR para jugar</p>
@@ -52,11 +55,12 @@ function qrSvg(text, cell) {
   return q.createSvgTag({ cellSize: cell, margin: cell * 4, scalable: false });
 }
 $("bigQr").innerHTML = qrSvg(joinUrl, 11);
-$("miniQr").innerHTML = '<div class="qrbox">' + qrSvg(joinUrl, 4) + "</div>";
+$("miniQr").innerHTML = '<div class="qrbox">' + qrSvg(joinUrl, 6) + "</div>";
 $("joinUrl").textContent = joinUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
+$("miniUrl").textContent = "Para sumarte: " + $("joinUrl").textContent;
 
 let st = null, skew = 0;
-function show(id) { ["lobby","qview","board"].forEach(i => $(i).hidden = i !== id); $("miniQr").style.visibility = id === "lobby" ? "hidden" : "visible"; }
+function show(id) { ["lobby","qview","board"].forEach(i => $(i).hidden = i !== id); $("miniQr").style.visibility = $("miniUrl").style.visibility = id === "lobby" ? "hidden" : "visible"; }
 
 function tick() {
   if (!st || st.phase !== "question") return;
