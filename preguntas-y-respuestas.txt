@@ -1,0 +1,88 @@
+TRIVIA ARÁN - PREGUNTAS Y RESPUESTAS
+
+P1: ¿Qué porcentaje aproximado de la superficie agrícola sembrada de Argentina concentra nuestra subregión de influencia (Santa Fe, Este de Córdoba y Oeste de Entre Ríos)?
+A: ~15%
+B: ~38%
+C: ~60%
+Respuesta correcta: B) ~38% (casi 17 millones de hectáreas de los 44,6 millones del país).
+
+P2: En Argentina, ¿qué porcentaje aproximado de las labores agrícolas (cosecha y pulverización) ejecutan los contratistas?
+A: 30%
+B: 65%
+C: 90%
+Respuesta correcta: B) 65%.
+
+P3: ¿Cuál es el argumento de oro para defender un dron agrícola frente a un mosquito terrestre en R3/R4?
+Respuesta correcta: Cero pisoteo (evita pérdidas de rinde por aplastamiento y permite entrar con barro o humedad).
+
+P4: Si comparamos nuestra subregión con México, ¿a qué equivale aproximadamente frente a toda su superficie cultivada?
+A: Al 20%
+B: Más del 80%
+C: Al doble exacto
+Respuesta correcta: B) Más del 80%.
+
+P5: Un cliente dice: "Lo voy a pensar, espero a ver cómo viene el clima". ¿Qué técnica de cierre aplica?
+Respuesta correcta: Cierre por urgencia / ventana crítica.
+
+P6: El cliente empieza a preguntar: "¿Entra en la caja de la camioneta?" y "¿qué generador necesito?". ¿Qué está pasando en realidad?
+Respuesta correcta: Ya compró mentalmente; corresponde aplicar cierre presuntivo para coordinar entrega y capacitación.
+
+P7: ¿Cuál es la regla más difícil de cumplir después de tirar la pregunta de cierre?
+Respuesta correcta: Hacer silencio.
+
+P8: En el lunes comercial, ¿cuál es el pecado mortal con un lead que pasa de 24 horas sin moverse?
+Respuesta correcta: Dejarlo enfriar y no contactarse más.
+
+P9: Verdadero o Falso: "La señal RTS/NTRIP por red funciona igual de bien en el medio de un monte sin señal celular que una base RTK por radio UHF."
+A: Verdadero
+B: Falso
+Respuesta correcta: Falso. Sin datos móviles/internet se cae la corrección por red; la base física por radio UHF resuelve en zonas ciegas.
+
+P10: ¿Qué significa en la vida real que aparezca el código 312500 al intentar actualizar un Dock + Matrice desde FlightHub 2?
+Respuesta correcta: Que falló la cadena de descarga o verificación del firmware (red, estado del equipo o actualización por cable con DJI Assistant 2).
+
+P11: Completá la frase: "No es solo vender el equipo; es que el equipo se pueda aprovechar en..."
+Respuesta correcta: ...plena campaña.
+
+P12: ¿Qué es lo más importante para la gestión comercial?
+A: Llamar mucho por teléfono
+B: Mensajes insistentes y nunca dejar de hablar
+C: Insistir con descuentos y pagos largos
+D: Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua
+Respuesta correcta: D) Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua, Prospección, Seguimiento y Mejora Contínua
+
+P13: ¿Cuál es el resumen exprés de Arán para minería?
+A: Modo "no te vamos a clavar en visto": Vendemos fierros y drones, sí, pero el verdadero diferencial es que a las 3 de la mañana en la cordillera te atendemos… y no te mandamos un audio de 4 minutos diciendo "lo vemos el lunes".
+B: Anti-humo de altura: En minería todos prometen "soluciones disruptivas" hasta que se corta el enlace; nosotros prometemos que el equipo vuela, no se clava y, si se cae, tenemos taller antes de que el gerente termine el café.
+C: El seguro contra infartos del jefe de mina: Que el equipo no pare y que, si pasa algo, atendemos —porque nadie quiere explicar en un directorio por qué una operación millonaria quedó frenada por un cable.
+Respuesta correcta: C) El seguro contra infartos del jefe de mina: Que el equipo no pare y que, si pasa algo, atendemos —porque nadie quiere explicar en un directorio por qué una operación millonaria quedó frenada por un cable.
+
+P14: Pregunta de desempate (sin Google): ¿Cuántas pasadas promedio de maquinaria recibe una hectárea a lo largo del ciclo?
+Respuesta correcta: Entre 4 y 6 pasadas.
+
+P15: Alguien del departamento técnico subió a conocer el depósito nuevo y, al bajar, hizo el descenso más rápido de la historia de la empresa. ¿Cómo llamó el equipo a esa maniobra?
+A: Arriba está hermoso, pero el tobogán necesita cintas antideslizantes
+B: "Aterrizaje de emergencia sin paracaídas": Bajó tan rápido que el entrepiso todavía está buscando el RTK Fix
+C: "Auditoría exprés de seguridad e higiene": Quiso verificar si los escalones tenían buen grip… y el último escalón aprobó con puntaje perfecto
+Respuesta correcta: A) Arriba está hermoso, pero el tobogán necesita cintas antideslizantes
+
+P16: ¿Qué fue del Bora Negro tan lindo y bien mantenido con el que se irían de vacaciones para Brasil, en un viaje que quedó trunco...?
+A: Se vendió a un narco colombiano
+B: Se fue nadando solito como Nemo de la película infantil
+C: Se tomó un año sabático en la zanja
+D: Se volvió submarino por las dudas: Como el viaje a Brasil venía medio trabado, quiso probar si flotaba antes de cruzar la frontera —spoiler: no flotaba
+Respuesta correcta: D) Se volvió submarino por las dudas: Como el viaje a Brasil venía medio trabado, quiso probar si flotaba antes de cruzar la frontera —spoiler: no flotaba
+
+P17: ¿Cuál es la frase más veces dicha por Charlie este año?
+A: Buenos días!
+B: No hay Plata
+C: Vaaaaamo ñuuuubel!!
+D: La PMQLP!!!
+Respuesta correcta: B) No hay Plata
+
+P18: ¿Cómo se calcula el límite de combustible que tiene la Amarok?
+A: Mirando el nivel del tanque
+B: Verificando con un palito
+C: Si el patrón dice que alcanza, alcanza!
+D: Me quedé sin combustible, y para la próxima aprendo
+Respuesta correcta: C) Si el patrón dice que alcanza, alcanza!
