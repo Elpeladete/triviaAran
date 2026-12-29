@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trivia Arán · Conductor</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="brand">ARÁN</span> Conductor</h1>
+
+  <div class="card" id="login">
+    <p>PIN del conductor</p>
+    <input type="password" id="pin" inputmode="numeric" />
+    <button id="loginBtn">Entrar</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="card">
+      <div class="row"><b id="phase"></b><span class="mute" id="counts" style="text-align:right"></span></div>
+      <p class="mute" id="curQ"></p>
+      <p id="key"></p>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div><span class="mute">Pregunta</span>
+          <select id="qsel" style="width:100%;font-size:1.05rem;padding:12px;border-radius:12px;background:#0b1219;color:#fff;border:1px solid #2a3644"></select></div>
+        <div style="max-width:130px"><span class="mute">Segundos</span><input type="number" id="dur" value="30" min="10" max="120" /></div>
+      </div>
+      <button id="startBtn">▶ Lanzar pregunta</button>
+      <button id="revealBtn" class="sec">⏹ Cerrar y mostrar respuesta</button>
+      <div id="gradeBox" hidden>
+        <p><b>Marcá las respuestas correctas</b> <span class="mute">(agrupadas por texto parecido)</span></p>
+        <div id="groups"></div>
+        <button id="gradeBtn">✔ Puntuar esta pregunta</button>
+      </div>
+      <div class="row">
+        <button id="boardBtn" class="sec">📊 Tabla</button>
+        <button id="endBtn" class="sec">🏆 Final</button>
+      </div>
+      <button id="lobbyBtn" class="sec">QR / Sala de espera</button>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div class="card">
+      <p class="mute">Top 10</p>
+      <table id="top"></table>
+    </div>
+
+    <div class="card">
+      <button id="resetBtn" class="sec" style="background:#5b1d1d">Reiniciar todo (borra jugadores y puntos)</button>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let pin = sessionStorage.getItem("trivia_pin") || "";
+let total = 14, hs = null, lastGroupsKey = "";
+const PH = { lobby: "Sala de espera (QR)", question: "Pregunta en curso", reveal: "Respuesta mostrada", board: "Tabla en pantalla", end: "Resultado final" };
+
+async function host(a, data) {
+  const r = await fetch("/api/game?a=" + a, data !== undefined ? {
+    method: "POST", headers: { "Content-Type": "application/json", "x-pin": pin }, body: JSON.stringify(data)
+  } : { headers: { "x-pin": pin } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Error de conexión");
+  return j;
+}
+async function act(a, data) { $("err").textContent = ""; try { await host(a, data || {}); await refresh(); } catch (e) { $("err").textContent = e.message; } }
+
+$("loginBtn").onclick = async () => {
+  pin = $("pin").value.trim();
+  try { const r = await host("check"); total = r.total; sessionStorage.setItem("trivia_pin", pin); start(); }
+  catch (e) { $("loginErr").textContent = e.message; }
+};
+
+function start() {
+  $("login").hidden = true; $("panel").hidden = false;
+  $("qsel").innerHTML = Array.from({ length: total }, (_, i) => `<option value="${i}">Pregunta ${i + 1}</option>`).join("");
+  refresh(); setInterval(refresh, 2000);
+}
+
+$("startBtn").onclick = () => act("start", { q: Number($("qsel").value), duration: Number($("dur").value) || 30 });
+$("revealBtn").onclick = () => act("reveal");
+$("boardBtn").onclick = () => act("board");
+$("endBtn").onclick = () => act("end");
+$("lobbyBtn").onclick = () => act("lobby");
+$("resetBtn").onclick = () => { if (confirm("¿Seguro? Se borran todos los jugadores y puntos.")) act("reset"); };
+$("gradeBtn").onclick = () => {
+  const accepted = [...document.querySelectorAll("#groups input:checked")].map(i => i.value);
+  if (!accepted.length && !confirm("No marcaste ninguna correcta. ¿Puntuar igual (nadie suma)?")) return;
+  act("grade", { accepted });
+};
+
+async function refresh() {
+  try {
+    hs = await host("hoststate");
+    $("phase").textContent = PH[hs.phase] || hs.phase;
+    $("counts").textContent = hs.players + " jugadores · " + hs.answers + " respuestas";
+    $("curQ").textContent = hs.question ? ("P" + (hs.question.index + 1) + ": " + hs.question.text) : "";
+    $("key").innerHTML = hs.key ? "<b>Clave:</b> " + hs.key : "";
+    $("top").innerHTML = (hs.top || []).map((p, i) => `<tr><td>${i + 1}.</td><td>${p.name.replace(/</g,"&lt;")}</td><td class="n">${p.score}</td></tr>`).join("");
+    const needGrade = hs.type === "open" && hs.phase !== "question" && hs.question && !hs.gradedCurrent;
+    $("gradeBox").hidden = !needGrade;
+    if (needGrade) {
+      const gk = JSON.stringify((hs.groups || []).map(g => [g.key, g.count]));
+      if (gk !== lastGroupsKey) {
+        const checked = new Set([...document.querySelectorAll("#groups input:checked")].map(i => i.value));
+        $("groups").innerHTML = (hs.groups || []).map(g =>
+          `<label class="chk"><input type="checkbox" value="${g.key.replace(/"/g,"&quot;")}" ${checked.has(g.key) ? "checked" : ""}/>
+           <span><b>${g.sample.replace(/</g,"&lt;")}</b> <span class="pill">${g.count}</span><br><span class="mute">${g.names.map(n=>n.replace(/</g,"&lt;")).join(", ")}</span></span></label>`).join("")
+          || "<p class='mute'>Nadie respondió.</p>";
+        lastGroupsKey = gk;
+      }
+    }
+    if (hs.phase === "question") $("qsel").value = hs.question.index;
+    else if (hs.gradedCurrent && hs.question && hs.question.index + 1 < total && Number($("qsel").value) === hs.question.index) $("qsel").value = hs.question.index + 1;
+  } catch (e) { $("err").textContent = e.message; }
+}
+if (pin) host("check").then(r => { total = r.total; start(); }).catch(() => {});
+</script>
+</body>
+</html>

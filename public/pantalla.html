@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trivia Arán · Pantalla</title>
+<link rel="stylesheet" href="/style.css" />
+<script src="/qrcode.js"></script>
+</head>
+<body>
+<div class="wrap screen">
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:3">
+      <h1 style="font-size:2rem"><span class="brand">ARÁN</span> Trivia de Fin de Año</h1>
+      <div class="mute" id="status" style="font-size:1.3rem"></div>
+    </div>
+    <div style="flex:1;text-align:right" id="miniQr"></div>
+  </div>
+
+  <div id="lobby" class="card" style="text-align:center">
+    <p class="q">Escaneá el QR para jugar</p>
+    <div class="qrbox" id="bigQr"></div>
+    <p style="font-size:1.6rem" id="joinUrl"></p>
+    <p class="mute" style="font-size:1.4rem" id="lobbyCount"></p>
+  </div>
+
+  <div id="qview" class="card" hidden>
+    <div class="row"><span class="pill" id="qnum" style="font-size:1.2rem"></span><span class="mute" id="qblock" style="text-align:right;font-size:1.2rem"></span></div>
+    <p class="q" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="row" style="margin-top:24px">
+      <div class="timer" id="timer"></div>
+      <div class="mute" style="font-size:1.6rem;text-align:right" id="answered"></div>
+    </div>
+    <div class="bar"><i id="barFill" style="width:100%"></i></div>
+    <div id="answerBox" hidden style="margin-top:24px">
+      <p class="mute" style="font-size:1.3rem">Respuesta correcta</p>
+      <p class="q" id="answerText" style="color:var(--ok)"></p>
+    </div>
+  </div>
+
+  <div id="board" class="card" hidden>
+    <p class="q" id="boardTitle">Tabla de posiciones</p>
+    <table id="boardTable"></table>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const joinUrl = location.origin + "/";
+function qrSvg(text, cell) {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: cell, margin: cell * 4, scalable: false });
+}
+$("bigQr").innerHTML = qrSvg(joinUrl, 11);
+$("miniQr").innerHTML = '<div class="qrbox">' + qrSvg(joinUrl, 4) + "</div>";
+$("joinUrl").textContent = joinUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+let st = null, skew = 0;
+function show(id) { ["lobby","qview","board"].forEach(i => $(i).hidden = i !== id); $("miniQr").style.visibility = id === "lobby" ? "hidden" : "visible"; }
+
+function tick() {
+  if (!st || st.phase !== "question") return;
+  const now = Date.now() + skew;
+  const left = Math.max(0, st.startedAt + st.duration * 1000 - now);
+  $("timer").textContent = now < st.startedAt ? "¡Atentos!" : (left > 0 ? Math.ceil(left / 1000) + " s" : "¡Tiempo!");
+  $("barFill").style.width = (100 * left / (st.duration * 1000)) + "%";
+}
+setInterval(tick, 250);
+
+async function poll() {
+  try {
+    const r = await fetch("/api/game?a=state&screen=1"); const s = await r.json();
+    skew = s.now - Date.now(); st = s;
+    $("status").textContent = s.players + " jugadores conectados";
+    $("lobbyCount").textContent = s.players + " jugadores adentro";
+    if (s.phase === "lobby") show("lobby");
+    else if (s.phase === "question" || s.phase === "reveal") {
+      show("qview");
+      const q = s.question;
+      $("qnum").textContent = "Pregunta " + (q.index + 1) + " de " + q.total;
+      $("qblock").textContent = q.block;
+      $("qtext").textContent = q.text;
+      $("opts").innerHTML = (q.options || []).map((o, i) =>
+        `<div class="o ${s.phase === "reveal" && s.correctOption === i ? "ok" : ""}">${String.fromCharCode(65 + i)}) ${o}</div>`).join("");
+      $("answered").textContent = s.answers + " de " + s.players + " respondieron";
+      $("answerBox").hidden = s.phase !== "reveal";
+      $("answerText").textContent = s.answerText || "";
+      if (s.phase === "reveal") { $("timer").textContent = "¡Tiempo!"; $("barFill").style.width = "0%"; }
+      tick();
+    } else {
+      show("board");
+      $("boardTitle").textContent = s.phase === "end" ? "🏆 Resultado final" : "Tabla de posiciones";
+      $("boardTable").innerHTML = (s.top || []).map((p, i) =>
+        `<tr><td>${i + 1}.</td><td>${p.name.replace(/</g,"&lt;")}</td><td class="n">${p.score}</td></tr>`).join("");
+    }
+  } catch (e) {}
+  setTimeout(poll, 1500);
+}
+poll();
+</script>
+</body>
+</html>

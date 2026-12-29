@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trivia Arán · Jugar</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="brand">ARÁN</span> Trivia de Fin de Año</h1>
+  <div class="mute" id="who"></div>
+
+  <div class="card" id="join" hidden>
+    <p class="big">¿Cómo te llamás?</p>
+    <input type="text" id="name" maxlength="30" placeholder="Nombre y apellido" autocomplete="name" />
+    <button id="joinBtn">Entrar</button>
+    <div class="err" id="joinErr"></div>
+  </div>
+
+  <div id="game" hidden>
+    <div class="card" id="wait">
+      <p class="big" id="waitMsg">¡Listo! Esperá a que arranque la pregunta.</p>
+    </div>
+
+    <div class="card" id="qcard" hidden>
+      <div class="row"><span class="pill" id="qnum"></span><span class="mute" id="qblock" style="text-align:right"></span></div>
+      <p class="big" id="qtext"></p>
+      <div class="timer" id="timer"></div>
+      <div class="bar"><i id="barFill" style="width:100%"></i></div>
+      <div id="answerArea"></div>
+      <label class="chk" id="dblWrap" style="border:0;padding:12px 0 0">
+        <input type="checkbox" id="dbl" />
+        <span>Usar mi comodín <b>ASC 24/7</b> (×2 en esta pregunta, una sola vez en todo el juego)</span>
+      </label>
+      <button id="sendBtn">Enviar respuesta</button>
+      <div class="err" id="ansErr"></div>
+    </div>
+
+    <div class="card" id="sent" hidden><p class="big okmsg" id="sentMsg">¡Respuesta enviada!</p></div>
+
+    <div class="card" id="reveal" hidden>
+      <p class="mute">Respuesta correcta</p>
+      <p class="big" id="revealText"></p>
+    </div>
+
+    <div class="card" id="board" hidden>
+      <p class="big"><b id="boardTitle">Tabla de posiciones</b></p>
+      <table id="boardTable"></table>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let pid = localStorage.getItem("trivia_pid");
+if (!pid) { pid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("trivia_pid", pid); }
+let st = null, skew = 0, chosen = null, lastQ = -2;
+
+async function api(a, data) {
+  const r = await fetch("/api/game?a=" + a + (data ? "" : "&pid=" + encodeURIComponent(pid)), data ? {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+  } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Error de conexión");
+  return j;
+}
+
+$("joinBtn").onclick = async () => {
+  $("joinErr").textContent = "";
+  const name = $("name").value.trim();
+  if (!name) { $("joinErr").textContent = "Escribí tu nombre."; return; }
+  try { await api("join", { pid, name }); poll(true); } catch (e) { $("joinErr").textContent = e.message; }
+};
+$("name").addEventListener("keydown", (e) => { if (e.key === "Enter") $("joinBtn").click(); });
+
+$("sendBtn").onclick = async () => {
+  $("ansErr").textContent = "";
+  const q = st.question;
+  let answer;
+  if (q.type === "mc") { if (chosen == null) { $("ansErr").textContent = "Elegí una opción."; return; } answer = chosen; }
+  else { answer = $("free").value.trim(); if (!answer) { $("ansErr").textContent = "Escribí tu respuesta."; return; } }
+  $("sendBtn").disabled = true;
+  try {
+    const r = await api("answer", { pid, q: q.index, answer, double: $("dbl").checked });
+    $("sentMsg").textContent = r.double ? "¡Respuesta enviada con comodín ×2!" : "¡Respuesta enviada!";
+    poll(true);
+  } catch (e) { $("ansErr").textContent = e.message; $("sendBtn").disabled = false; }
+};
+
+function show(ids) { ["wait","qcard","sent","reveal","board"].forEach(i => $(i).hidden = !ids.includes(i)); }
+
+function renderQuestion(q) {
+  $("qnum").textContent = "Pregunta " + (q.index + 1) + " de " + q.total;
+  $("qblock").textContent = q.block;
+  $("qtext").textContent = q.text;
+  chosen = null; $("sendBtn").disabled = false; $("ansErr").textContent = ""; $("dbl").checked = false;
+  const area = $("answerArea"); area.innerHTML = "";
+  if (q.type === "mc") {
+    q.options.forEach((o, i) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = String.fromCharCode(65 + i) + ") " + o;
+      b.onclick = () => { chosen = i; [...area.children].forEach(c => c.classList.remove("sel")); b.classList.add("sel"); };
+      area.appendChild(b);
+    });
+  } else {
+    const t = document.createElement(q.type === "number" ? "input" : "textarea");
+    t.id = "free";
+    if (q.type === "number") { t.type = "number"; t.inputMode = "decimal"; t.placeholder = "Tu número"; }
+    else { t.rows = 3; t.placeholder = "Tu respuesta (corta)"; t.maxLength = 200; }
+    area.appendChild(t);
+  }
+}
+
+function renderBoard(top) {
+  $("boardTable").innerHTML = (top || []).map((p, i) =>
+    `<tr><td>${i + 1}.</td><td>${p.name.replace(/</g,"&lt;")}</td><td class="n">${p.score}</td></tr>`).join("") || "<tr><td class='mute'>Todavía sin puntos.</td></tr>";
+}
+
+function tick() {
+  if (!st || st.phase !== "question") return;
+  const now = Date.now() + skew;
+  const left = Math.max(0, st.startedAt + st.duration * 1000 - now);
+  $("timer").textContent = now < st.startedAt ? "¡Atentos!" : Math.ceil(left / 1000) + " s";
+  $("barFill").style.width = (100 * left / (st.duration * 1000)) + "%";
+  if (left <= 0) $("sendBtn").disabled = true;
+}
+setInterval(tick, 250);
+
+async function poll(once) {
+  try {
+    const s = await api("state");
+    skew = s.now - Date.now();
+    st = s;
+    if (!s.me) { $("join").hidden = false; $("game").hidden = true; $("who").textContent = ""; }
+    else {
+      $("join").hidden = true; $("game").hidden = false;
+      $("who").textContent = s.me.name + " · " + s.me.score + " pts" + (s.me.comodin ? " · comodín usado" : " · comodín disponible");
+      $("dblWrap").hidden = s.me.comodin;
+      if (s.phase === "lobby") { $("waitMsg").textContent = "¡Listo, " + s.me.name + "! Esperá a que arranque la pregunta."; show(["wait"]); }
+      else if (s.phase === "question") {
+        if (s.question.index !== lastQ) { lastQ = s.question.index; renderQuestion(s.question); }
+        show(s.me.answered ? ["sent"] : ["qcard"]);
+        tick();
+      } else if (s.phase === "reveal") {
+        $("revealText").textContent = s.answerText || ""; show(["reveal"]);
+      } else if (s.phase === "board" || s.phase === "end") {
+        $("boardTitle").textContent = s.phase === "end" ? "¡Resultado final!" : "Tabla de posiciones";
+        renderBoard(s.top); show(["board"]);
+      }
+    }
+  } catch (e) { /* reintenta en el próximo ciclo */ }
+  if (!once) setTimeout(() => poll(false), 2000);
+}
+poll(false);
+</script>
+</body>
+</html>
