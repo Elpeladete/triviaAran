@@ -42,6 +42,7 @@
     <div id="answerBox" hidden style="margin-top:24px">
       <p class="mute" style="font-size:1.3rem">Respuesta correcta</p>
       <p class="q" id="answerText" style="color:var(--ok)"></p>
+      <div id="answerDistribution" class="answer-distribution"></div>
     </div>
   </div>
 
@@ -87,11 +88,18 @@ async function poll() {
       $("qnum").textContent = "Pregunta " + (q.index + 1) + " de " + q.total;
       $("qblock").textContent = q.block;
       $("qtext").textContent = q.text;
-      $("opts").innerHTML = (q.options || []).map((o, i) =>
-        `<div class="o ${s.phase === "reveal" && s.correctOption === i ? "ok" : ""}">${String.fromCharCode(65 + i)}) ${o}</div>`).join("");
+      $("opts").innerHTML = (q.options || []).map((o, i) => {
+        const percentage = s.answerPercentages?.[i];
+        const percentText = s.phase === "reveal" && percentage !== undefined ? `<span class="option-percent">${percentage}%</span>` : "";
+        return `<div class="o ${s.phase === "reveal" && s.correctOption === i ? "ok" : ""}">${String.fromCharCode(65 + i)}) ${o}${percentText}</div>`;
+      }).join("");
       $("answered").textContent = s.answers + " de " + s.players + " respondieron";
       $("answerBox").hidden = s.phase !== "reveal";
       $("answerText").textContent = s.answerText || "";
+      $("answerDistribution").innerHTML = s.phase === "reveal" && !q.options
+        ? (s.answerPercentages || []).map((item) =>
+            `<div><span>${String(item.label).replace(/</g, "&lt;")}</span><strong>${item.percentage}%</strong></div>`).join("")
+        : "";
       if (s.phase === "reveal") { $("timer").textContent = "¡Tiempo!"; $("barFill").style.width = "0%"; }
       tick();
     } else {

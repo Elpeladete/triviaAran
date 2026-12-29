@@ -257,6 +257,25 @@ label.chk input {
 }
 
 .screen .o.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.option-percent {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.05rem;
+  opacity: .82;
+}
+.answer-distribution {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.answer-distribution div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #edf4f8;
+}
 
 .qrbox {
   display: inline-block;

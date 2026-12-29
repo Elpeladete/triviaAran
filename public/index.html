@@ -50,6 +50,7 @@
     <div class="card" id="board" hidden>
       <p class="big"><b id="boardTitle">Tabla de posiciones</b></p>
       <table id="boardTable"></table>
+      <button id="finalNextBtn" hidden>Ver siguientes 5</button>
     </div>
   </div>
 </div>
@@ -57,7 +58,7 @@
 const $ = (id) => document.getElementById(id);
 let pid = localStorage.getItem("trivia_pid");
 if (!pid) { pid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("trivia_pid", pid); }
-let st = null, skew = 0, chosen = null, lastQuestionKey = "";
+let st = null, skew = 0, chosen = null, lastQuestionKey = "", lastPhase = "", finalPage = 0;
 
 async function api(a, data) {
   const r = await fetch("/api/game?a=" + a + (data ? "" : "&pid=" + encodeURIComponent(pid)), data ? {
@@ -114,10 +115,29 @@ function renderQuestion(q) {
   }
 }
 
-function renderBoard(top) {
+function renderBoard(top, showScores = false) {
   $("boardTable").innerHTML = (top || []).map((p, i) =>
-    `<tr><td>${i + 1}.</td><td>${p.name.replace(/</g,"&lt;")}</td><td class="n">${p.score}</td></tr>`).join("") || "<tr><td class='mute'>Todavía sin puntos.</td></tr>";
+    `<tr><td>${i + 1}.</td><td>${p.name.replace(/</g,"&lt;")}</td>${showScores ? `<td class="n">${p.score}</td>` : ""}</tr>`).join("") || "<tr><td class='mute'>Todavía sin participantes.</td></tr>";
 }
+
+function renderFinalPage(top) {
+  const players = top || [];
+  const pageSize = 5;
+  const pageCount = Math.ceil(players.length / pageSize);
+  const start = Math.max(0, players.length - (finalPage + 1) * pageSize);
+  const end = players.length - finalPage * pageSize;
+  const pagePlayers = players.slice(start, end).reverse();
+  const rankOffset = start;
+  $("boardTable").innerHTML = pagePlayers.map((p, i) =>
+    `<tr><td>${rankOffset + pagePlayers.length - i}.</td><td>${p.name.replace(/</g,"&lt;")}</td><td class="n">${p.score}</td></tr>`).join("") || "<tr><td class='mute'>Todavía sin participantes.</td></tr>";
+  $("finalNextBtn").hidden = finalPage >= pageCount - 1;
+  $("finalNextBtn").textContent = finalPage >= pageCount - 2 ? "Ver mejores 5" : "Ver siguientes 5";
+}
+
+$("finalNextBtn").onclick = () => {
+  finalPage++;
+  renderFinalPage(st?.top || []);
+};
 
 function tick() {
   if (!st || st.phase !== "question") return;
@@ -137,7 +157,7 @@ async function poll(once) {
     if (!s.me) { $("join").hidden = false; $("game").hidden = true; $("who").textContent = ""; }
     else {
       $("join").hidden = true; $("game").hidden = false;
-      $("who").textContent = s.me.name + " · " + s.me.score + " pts" + (s.me.comodin ? " · comodín usado" : " · comodín disponible");
+      $("who").textContent = s.me.name + (s.me.comodin ? " · comodín usado" : " · comodín disponible");
       $("dblWrap").hidden = s.me.comodin;
       if (s.phase === "lobby") { $("waitMsg").textContent = "¡Listo, " + s.me.name + "! Esperá a que arranque la pregunta."; show(["wait"]); }
       else if (s.phase === "question") {
@@ -149,8 +169,16 @@ async function poll(once) {
         $("revealText").textContent = s.answerText || ""; show(["reveal"]);
       } else if (s.phase === "board" || s.phase === "end") {
         $("boardTitle").textContent = s.phase === "end" ? "¡Resultado final!" : "Tabla de posiciones";
-        renderBoard(s.top); show(["board"]);
+        if (s.phase === "end") {
+          if (lastPhase !== "end") finalPage = 0;
+          renderFinalPage(s.top);
+        } else {
+          $("finalNextBtn").hidden = true;
+          renderBoard(s.top);
+        }
+        show(["board"]);
       }
+      lastPhase = s.phase;
     }
   } catch (e) { /* reintenta en el próximo ciclo */ }
   if (!once) setTimeout(() => poll(false), 2000);

@@ -47,11 +47,11 @@ function viewOf(g, { screen = false } = {}) {
   return out;
 }
 
-async function recomputeTop(g) {
+async function recomputeTop(g, limit = 10) {
   const all = (await redis.hgetall(K.players)) || {};
   const list = Object.values(all).map(parse).map((p) => ({ name: p.name, score: p.score || 0 }));
   list.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-  g.top = list.slice(0, 10);
+  g.top = list.slice(0, limit);
   return g;
 }
 
@@ -107,6 +107,28 @@ export default async function handler(req, res) {
       if (screen) {
         out.players = await redis.hlen(K.players);
         out.answers = g.q >= 0 ? await redis.hlen(K.ans(g.q)) : 0;
+        if (g.q >= 0 && ["reveal", "board", "end"].includes(g.phase)) {
+          const raw = (await redis.hgetall(K.ans(g.q))) || {};
+          const values = Object.values(raw).map(parse).filter(Boolean);
+          const totalAnswers = values.length;
+          const q = QUESTIONS[g.q];
+          if (q.type === "mc") {
+            out.answerPercentages = (q.options || []).map((_, i) => {
+              const count = values.filter((answer) => Number(answer.a) === i).length;
+              return totalAnswers ? Math.round(count * 100 / totalAnswers) : 0;
+            });
+          } else {
+            const groups = {};
+            for (const answer of values) {
+              const key = norm(answer.a);
+              if (!groups[key]) groups[key] = { label: answer.a, count: 0 };
+              groups[key].count++;
+            }
+            out.answerPercentages = Object.values(groups)
+              .map((group) => ({ label: group.label, percentage: totalAnswers ? Math.round(group.count * 100 / totalAnswers) : 0 }))
+              .sort((a, b) => b.percentage - a.percentage);
+          }
+        }
       }
       return res.status(200).json(out);
     }
@@ -231,7 +253,7 @@ export default async function handler(req, res) {
     }
 
     if (a === "board" || a === "end" || a === "lobby") {
-      g = await recomputeTop(g);
+      g = await recomputeTop(g, a === "end" ? 25 : 10);
       g.phase = a;
       await saveGame(g);
       return res.status(200).json({ ok: true });
